@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Property Recommendations</title>
+</head>
+<body style="margin:0; font-family:Arial; background:#f4f7fb;">
+
+    <!-- Header -->
+    <div style="background:#0f172a; color:white; padding:20px; position:relative; text-align:center;">
+        <a href="/"
+           style="position:absolute; left:20px; top:20px; background:white; color:#0f172a;
+           padding:10px 18px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           ← Home
+        </a>
+
+        <h1 style="margin:0;">⭐ Smart Property Recommendations</h1>
+        <p>Find best-value properties in your budget</p>
+    </div>
+
+    <!-- Form -->
+    <div style="width:50%; margin:30px auto; background:white; padding:30px;
+    border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.08);">
+
+        <form method="POST" onsubmit="return validateForm()">
+
+            <label><b>Minimum Budget (₹)</b></label><br>
+            <input type="number" id="min_budget" name="min_budget"
+                style="width:100%; padding:12px; margin:10px 0 20px;
+                border-radius:8px; border:1px solid #ccc; box-sizing:border-box;">
+
+            <label><b>Maximum Budget (₹)</b></label><br>
+            <input type="number" id="max_budget" name="max_budget"
+                style="width:100%; padding:12px; margin:10px 0 20px;
+                border-radius:8px; border:1px solid #ccc; box-sizing:border-box;">
+
+            <!-- Warning Message -->
+            <p id="warning" style="color:red; text-align:center; display:none; font-weight:bold;">
+                ⚠ Please enter valid budget values!
+            </p>
+
+            <button type="submit"
+                style="width:100%; background:#2563eb; color:white; padding:14px; border:none;
+                border-radius:10px; font-size:16px; cursor:pointer;">
+                Get Recommendations
+            </button>
+        </form>
+    </div>
+
+    <!-- Results -->
+    {% if recommended_properties %}
+    <div style="width:95%; margin:30px auto;">
+        <h2 style="text-align:center; color:#1e3a8a;">Recommended Properties</h2>
+
+        <table style="width:100%; border-collapse:collapse; background:white;
+        box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+
+            <tr style="background:#2563eb; color:white;">
+                <th style="padding:14px;">Property</th>
+                <th>Locality</th>
+                <th>Price</th>
+                <th>Sqft</th>
+                <th>Furnishing</th>
+                <th>Status</th>
+                <th>Score</th>
+                <th>Recommendation</th>
+            </tr>
+
+            {% for row in recommended_properties %}
+            <tr style="text-align:center; border-bottom:1px solid #ddd;">
+                <td style="padding:12px;">{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td>₹{{ row[2] }}</td>
+                <td>{{ row[3] }}</td>
+                <td>{{ row[4] }}</td>
+                <td>{{ row[5] }}</td>
+                <td><b>{{ row[8] }}</b></td>
+
+                <td>
+                    {% if row[8] >= 80 %}
+                        ⭐ Excellent Deal
+                    {% elif row[8] >= 60 %}
+                        ✅ Good Option
+                    {% else %}
+                        ⚪ Average
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+    </div>
+
+    {% elif recommended_properties is defined %}
+    <!-- No Results Found -->
+    <div style="
+        width:50%;
+        margin:30px auto;
+        background:#fff3cd;
+        color:#856404;
+        border:1px solid #ffeeba;
+        padding:18px;
+        text-align:center;
+        border-radius:10px;
+        font-size:18px;
+        font-weight:bold;
+        box-shadow:0 4px 10px rgba(0,0,0,0.08);
+    ">
+        ⚠ No recommendations found for selected budget range.
+    </div>
+    {% endif %}
+
+    <!-- Validation Script -->
+    <script>
+    function validateForm() {
+        let min = document.getElementById("min_budget").value;
+        let max = document.getElementById("max_budget").value;
+        let warning = document.getElementById("warning");
+
+        if (min === "" || max === "" || min <= 0 || max <= 0 || parseInt(min) > parseInt(max)) {
+            warning.style.display = "block";
+            return false;
+        }
+
+        warning.style.display = "none";
+        return true;
+    }
+    </script>
+
+</body>
+</html>
